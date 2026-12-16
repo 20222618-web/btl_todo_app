@@ -1,51 +1,45 @@
-import 'dart:convert';
+class CongViec {
+  final String maSo;
+  String tieuDe;
+  String danhMuc;
+  String ghiChu;
+  String mucDoUuTien;
+  DateTime hanHoanThanh;
+  bool daHoanThanh;
 
-class Task {
-  String id;
-  String title;
-  String category;
-  String note;
-  DateTime dueDate;
-  bool isCompleted;
-  String priority; // 'Cao', 'Trung bình', 'Thấp'
-
-  Task({
-    required this.id,
-    required this.title,
-    required this.category,
-    this.note = '',
-    required this.dueDate,
-    this.isCompleted = false,
-    this.priority = 'Trung bình',
+  CongViec({
+    required this.maSo,
+    required this.tieuDe,
+    required this.danhMuc,
+    this.ghiChu = '',
+    required this.hanHoanThanh,
+    this.mucDoUuTien = 'Trung bình',
+    this.daHoanThanh = false,
   });
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'title': title,
-      'category': category,
-      'note': note,
-      'dueDate': dueDate.toIso8601String(),
-      'isCompleted': isCompleted,
-      'priority': priority,
-    };
+  // Tự động kiểm tra trễ hạn chính xác đến từng phút
+  bool get daTreHan {
+    if (daHoanThanh) return false;
+    return hanHoanThanh.isBefore(DateTime.now());
   }
 
-  factory Task.fromMap(Map<String, dynamic> map) {
-    return Task(
-      id: map['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
-      title: map['title']?.toString() ?? 'Chưa có tên',
-      category: map['category']?.toString() ?? 'Tất cả',
-      note: map['note']?.toString() ?? '',
-      dueDate: map['dueDate'] != null
-          ? (DateTime.tryParse(map['dueDate'].toString()) ?? DateTime.now())
-          : DateTime.now(),
-      isCompleted: map['isCompleted'] == true,
-      priority: map['priority']?.toString() ?? 'Trung bình',
-    );
-  }
+  Map<String, dynamic> sangJson() => {
+    'maSo': maSo,
+    'tieuDe': tieuDe,
+    'danhMuc': danhMuc,
+    'ghiChu': ghiChu,
+    'hanHoanThanh': hanHoanThanh.toIso8601String(),
+    'mucDoUuTien': mucDoUuTien,
+    'daHoanThanh': daHoanThanh,
+  };
 
-  String toJson() => json.encode(toMap());
-
-  factory Task.fromJson(String source) => Task.fromMap(json.decode(source));
+  factory CongViec.tuJson(Map<String, dynamic> j) => CongViec(
+    maSo: j['maSo'] ?? '',
+    tieuDe: j['tieuDe'] ?? '',
+    danhMuc: j['danhMuc'] ?? 'Cá nhân',
+    ghiChu: j['ghiChu'] ?? '',
+    hanHoanThanh: DateTime.tryParse(j['hanHoanThanh'] ?? '') ?? DateTime.now(),
+    mucDoUuTien: j['mucDoUuTien'] ?? 'Trung bình',
+    daHoanThanh: j['daHoanThanh'] ?? false,
+  );
 }
